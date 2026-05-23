@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  db-auth:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: auth_db
+    ports:
+      - '5433:5432'
+    volumes:
+      - postgres_auth_data:/var/lib/postgresql/data
+
+  db-schedule:
+    image: postgres:15-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: schedule_db
+    ports:
+      - '5434:5432'
+    volumes:
+      - postgres_schedule_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    ports:
+      - '6379:6379'
+
+  auth-service:
+    build: ./auth-service
+    ports:
+      - '3001:3001'
+    env_file:
+      - ./auth-service/.env
+    depends_on:
+      - db-auth
+
+  schedule-service:
+    build: ./schedule-service
+    ports:
+      - '3002:3002'
+    env_file:
+      - ./schedule-service/.env
+    depends_on:
+      - db-schedule
+      - auth-service
+      - redis
+
+  notification-service:
+    build: ./notification-service
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      - redis
+
+volumes:
+  postgres_auth_data:
+  postgres_schedule_data:

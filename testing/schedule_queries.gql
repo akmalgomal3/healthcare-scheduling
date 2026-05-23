@@ -1,0 +1,79 @@
+# Schedule Service Queries
+# Include header: Authorization: Bearer <token>
+
+## Create Customer
+mutation {
+  createCustomer(input: { name: "John Doe", email: "john@example.com" }) {
+    id
+    name
+    email
+  }
+}
+
+## List Customers
+query {
+  customers {
+    id
+    name
+  }
+}
+
+## Create Doctor
+mutation {
+  createDoctor(input: { name: "Dr. Smith" }) {
+    id
+    name
+  }
+}
+
+## List Doctors
+query {
+  doctors {
+    id
+    name
+  }
+}
+
+## Create Schedule (Version A - Strict)
+mutation {
+  createSchedule(
+    input: {
+      objective: "General Checkup",
+      customerId: "CUSTOMER_UUID_HERE",
+      doctorId: "DOCTOR_UUID_HERE",
+      scheduledAt: "2026-12-25T10:00:00Z"
+    },
+    version: "A"
+  ) {
+    id
+    objective
+    scheduledAt
+  }
+}
+
+## Create Schedule (Version B - Permissive)
+mutation {
+  createSchedule(
+    input: {
+      objective: "Overlap Allowed",
+      customerId: "CUSTOMER_UUID_HERE",
+      doctorId: "DOCTOR_UUID_HERE",
+      scheduledAt: "2026-12-25T10:00:00Z"
+    },
+    version: "B"
+  ) {
+    id
+    objective
+  }
+}
+
+## List Schedules
+query {
+  schedules {
+    id
+    objective
+    scheduledAt
+    customer { name }
+    doctor { name }
+  }
+}

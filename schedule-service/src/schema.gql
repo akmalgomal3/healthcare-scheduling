@@ -1,0 +1,80 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type Customer {
+  id: ID!
+  name: String!
+  email: String!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type Doctor {
+  id: ID!
+  name: String!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type Schedule {
+  id: ID!
+  objective: String!
+  customerId: String!
+  customer: Customer!
+  doctorId: String!
+  doctor: Doctor!
+  scheduledAt: DateTime!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type Query {
+  customers(skip: Int, take: Int): [Customer!]!
+  customer(id: String!): Customer!
+  doctors(skip: Int, take: Int): [Doctor!]!
+  doctor(id: String!): Doctor!
+  schedules(skip: Int, take: Int, customerId: String, doctorId: String): [Schedule!]!
+  schedule(id: String!): Schedule!
+}
+
+type Mutation {
+  createCustomer(input: CreateCustomerInput!): Customer!
+  updateCustomer(id: String!, input: UpdateCustomerInput!): Customer!
+  removeCustomer(id: String!): Customer!
+  createDoctor(input: CreateDoctorInput!): Doctor!
+  updateDoctor(id: String!, input: UpdateDoctorInput!): Doctor!
+  removeDoctor(id: String!): Doctor!
+  createSchedule(input: CreateScheduleInput!, version: String! = "A"): Schedule!
+  removeSchedule(id: String!): Schedule!
+}
+
+input CreateCustomerInput {
+  name: String!
+  email: String!
+}
+
+input UpdateCustomerInput {
+  name: String
+  email: String
+}
+
+input CreateDoctorInput {
+  name: String!
+}
+
+input UpdateDoctorInput {
+  name: String
+}
+
+input CreateScheduleInput {
+  objective: String!
+  customerId: String!
+  doctorId: String!
+  scheduledAt: DateTime!
+}

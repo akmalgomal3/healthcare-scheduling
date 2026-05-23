@@ -1,0 +1,28 @@
+# Auth Service Queries
+
+## Register
+mutation {
+  register(input: { email: "test@example.com", password: "password123" }) {
+    id
+    email
+  }
+}
+
+## Login
+mutation {
+  login(input: { email: "test@example.com", password: "password123" }) {
+    accessToken
+    user {
+      id
+      email
+    }
+  }
+}
+
+## Validate Token (Internal)
+query {
+  validateToken(token: "JWT_TOKEN_HERE") {
+    id
+    email
+  }
+}

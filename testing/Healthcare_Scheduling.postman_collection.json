@@ -1,0 +1,295 @@
+{
+	"info": {
+		"_postman_id": "8a3d4f5e-1234-4a5b-9cde-f1234567890a",
+		"name": "Healthcare Scheduling System",
+		"description": "Collection for testing microservices: Auth and Schedule.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Auth Service",
+			"item": [
+				{
+					"name": "Register",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation {\n  register(input: { email: \"user@test.com\", password: \"password123\" }) {\n    id\n    email\n  }\n}",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{auth_url}}",
+							"host": [
+								"{{auth_url}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.environment.set(\"jwt_token\", jsonData.data.login.accessToken);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "graphql",
+							"graphql": {
+								"query": "mutation {\n  login(input: { email: \"user@test.com\", password: \"password123\" }) {\n    accessToken\n    user {\n      id\n    }\n  }\n}",
+								"variables": ""
+							}
+						},
+						"url": {
+							"raw": "{{auth_url}}",
+							"host": [
+								"{{auth_url}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Schedule Service",
+			"item": [
+				{
+					"name": "Customers",
+					"item": [
+						{
+							"name": "Create Customer",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwt_token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "graphql",
+									"graphql": {
+										"query": "mutation {\n  createCustomer(input: { name: \"John Patient\", email: \"john@test.com\" }) {\n    id\n    name\n  }\n}",
+										"variables": ""
+									}
+								},
+								"url": {
+									"raw": "{{schedule_url}}",
+									"host": [
+										"{{schedule_url}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get All Customers",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwt_token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "graphql",
+									"graphql": {
+										"query": "{ customers { id name email } }",
+										"variables": ""
+									}
+								},
+								"url": {
+									"raw": "{{schedule_url}}",
+									"host": [
+										"{{schedule_url}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Doctors",
+					"item": [
+						{
+							"name": "Create Doctor",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwt_token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "graphql",
+									"graphql": {
+										"query": "mutation {\n  createDoctor(input: { name: \"Dr. Smith\" }) {\n    id\n    name\n  }\n}",
+										"variables": ""
+									}
+								},
+								"url": {
+									"raw": "{{schedule_url}}",
+									"host": [
+										"{{schedule_url}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get All Doctors",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwt_token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "graphql",
+									"graphql": {
+										"query": "{ doctors { id name } }",
+										"variables": ""
+									}
+								},
+								"url": {
+									"raw": "{{schedule_url}}",
+									"host": [
+										"{{schedule_url}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Appointments",
+					"item": [
+						{
+							"name": "Create Schedule (Version A)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwt_token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "graphql",
+									"graphql": {
+										"query": "mutation {\n  createSchedule(\n    input: {\n      objective: \"Root Canal\",\n      customerId: \"PASTE_CUSTOMER_ID\",\n      doctorId: \"PASTE_DOCTOR_ID\",\n      scheduledAt: \"2026-06-01T09:00:00Z\"\n    },\n    version: \"A\"\n  ) {\n    id\n    objective\n    scheduledAt\n  }\n}",
+										"variables": ""
+									}
+								},
+								"url": {
+									"raw": "{{schedule_url}}",
+									"host": [
+										"{{schedule_url}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Create Schedule (Version B)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwt_token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "graphql",
+									"graphql": {
+										"query": "mutation {\n  createSchedule(\n    input: {\n      objective: \"Consultation\",\n      customerId: \"PASTE_CUSTOMER_ID\",\n      doctorId: \"PASTE_DOCTOR_ID\",\n      scheduledAt: \"2026-06-01T09:00:00Z\"\n    },\n    version: \"B\"\n  ) {\n    id\n    objective\n  }\n}",
+										"variables": ""
+									}
+								},
+								"url": {
+									"raw": "{{schedule_url}}",
+									"host": [
+										"{{schedule_url}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Get All Schedules",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{jwt_token}}",
+										"type": "text"
+									}
+								],
+								"body": {
+									"mode": "graphql",
+									"graphql": {
+										"query": "{ schedules { id objective scheduledAt customer { name } doctor { name } } }",
+										"variables": ""
+									}
+								},
+								"url": {
+									"raw": "{{schedule_url}}",
+									"host": [
+										"{{schedule_url}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "auth_url",
+			"value": "http://localhost:3001/graphql",
+			"type": "string"
+		},
+		{
+			"key": "schedule_url",
+			"value": "http://localhost:3002/graphql",
+			"type": "string"
+		},
+		{
+			"key": "jwt_token",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
